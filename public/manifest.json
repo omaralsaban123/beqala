@@ -1,0 +1,20 @@
+{
+  "name": "دفتر البقالة الذكي",
+  "short_name": "دفتر البقالة",
+  "description": "إدارة الديون، تعدد العملات، النواقص، الصلاحية، والموردين بدون إنترنت",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
