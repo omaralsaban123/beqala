@@ -20,15 +20,18 @@ import { formatNumber } from "@/utils/whatsapp";
 const SHORTAGE_STATUS = {
   urgent: {
     label: "منتهي / عاجل",
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
+    badge: "bg-rose-100 text-rose-800 border-rose-200",
+    card: "bg-rose-50/50 border-rose-200",
   },
   low: {
     label: "قليل",
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
+    badge: "bg-amber-100 text-amber-800 border-amber-200",
+    card: "bg-amber-50/40 border-amber-200",
   },
   ordered: {
     label: "تم الطلب",
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    card: "bg-emerald-50/40 border-emerald-200",
   },
 };
 
@@ -213,11 +216,11 @@ export default function ShortagesPage() {
   }
 
   return (
-    <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
       {/* الرأس والعودة للرئيسية */}
       <header className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
             <Store className="w-6 h-6" />
           </div>
           <div>
@@ -239,60 +242,75 @@ export default function ShortagesPage() {
         </Link>
       </header>
 
-      {/* التبويبات الرئيسية */}
-      <nav className="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+      {/* مربعات الأقسام الثلاثة */}
+      <nav
+        aria-label="أقسام المخزون والموردين"
+        className="grid grid-cols-3 gap-3"
+      >
         <button
           type="button"
           onClick={() => setActiveTab("shortages")}
-          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+          className={`rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col items-center justify-center text-center gap-1.5 transition cursor-pointer shadow-xs ${
             activeTab === "shortages"
-              ? "bg-slate-900 text-white"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-slate-900 text-white border-slate-900"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
           }`}
         >
-          <PackageX className="w-4 h-4" />
-          <span>النواقص</span>
-          {stats.urgentShortages > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] bg-rose-500 text-white">
-              {stats.urgentShortages}
-            </span>
-          )}
+          <PackageX className="w-5 h-5" />
+          <span className="text-xs sm:text-sm font-extrabold">النواقص</span>
+          <span
+            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+              activeTab === "shortages"
+                ? "bg-rose-500 text-white"
+                : "bg-rose-50 text-rose-700"
+            }`}
+          >
+            {stats.urgentShortages}
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("expiry")}
-          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+          className={`rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col items-center justify-center text-center gap-1.5 transition cursor-pointer shadow-xs ${
             activeTab === "expiry"
-              ? "bg-slate-900 text-white"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-slate-900 text-white border-slate-900"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
           }`}
         >
-          <ClockAlert className="w-4 h-4" />
-          <span>الصلاحية</span>
-          {stats.expiringSoonCount > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] bg-amber-500 text-white">
-              {stats.expiringSoonCount}
-            </span>
-          )}
+          <ClockAlert className="w-5 h-5" />
+          <span className="text-xs sm:text-sm font-extrabold">الصلاحية</span>
+          <span
+            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+              activeTab === "expiry"
+                ? "bg-amber-500 text-white"
+                : "bg-amber-50 text-amber-800"
+            }`}
+          >
+            {stats.expiringSoonCount}
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("suppliers")}
-          className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+          className={`rounded-2xl p-3.5 sm:p-4 border-2 flex flex-col items-center justify-center text-center gap-1.5 transition cursor-pointer shadow-xs ${
             activeTab === "suppliers"
-              ? "bg-slate-900 text-white"
-              : "text-slate-600 hover:bg-slate-100"
+              ? "bg-slate-900 text-white border-slate-900"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
           }`}
         >
-          <Truck className="w-4 h-4" />
-          <span>الموردون</span>
-          {stats.openSupplierDebts > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] bg-sky-600 text-white">
-              {stats.openSupplierDebts}
-            </span>
-          )}
+          <Truck className="w-5 h-5" />
+          <span className="text-xs sm:text-sm font-extrabold">الموردون</span>
+          <span
+            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+              activeTab === "suppliers"
+                ? "bg-sky-500 text-white"
+                : "bg-sky-50 text-sky-700"
+            }`}
+          >
+            {stats.openSupplierDebts}
+          </span>
         </button>
       </nav>
 
@@ -331,7 +349,7 @@ export default function ShortagesPage() {
             </button>
           </form>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-extrabold text-slate-900">
                 قائمة النواقص ({shortages.length})
@@ -353,51 +371,55 @@ export default function ShortagesPage() {
                 لا توجد نواقص مسجلة حالياً.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                 {shortages.map((item) => {
                   const st =
                     SHORTAGE_STATUS[item.status] || SHORTAGE_STATUS.low;
                   return (
                     <div
                       key={item.id}
-                      className="py-3 flex flex-wrap items-center justify-between gap-3"
+                      className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 shadow-xs transition ${st.card}`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`text-xs px-2.5 py-0.5 rounded-full border font-bold ${st.badge}`}
-                        >
-                          {st.label}
-                        </span>
-                        <span className="font-bold text-slate-900">
-                          {item.productName}
-                        </span>
-                        {item.suggestedQty && (
-                          <span className="text-xs text-slate-500">
-                            • {item.suggestedQty}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${st.badge}`}
+                          >
+                            {st.label}
                           </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteShortage(item.id)}
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                            title="حذف الصنف"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+
+                        <p className="text-base font-extrabold text-slate-900">
+                          {item.productName}
+                        </p>
+
+                        {item.suggestedQty && (
+                          <p className="text-xs font-medium text-slate-600">
+                            الكمية: {item.suggestedQty}
+                          </p>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="pt-2 border-t border-slate-200/70">
                         <select
                           value={item.status}
                           onChange={(e) =>
                             handleChangeShortageStatus(item.id, e.target.value)
                           }
-                          className="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold"
+                          className="w-full text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-bold cursor-pointer"
                         >
                           <option value="urgent">منتهي / عاجل</option>
                           <option value="low">قليل</option>
                           <option value="ordered">تم الطلب</option>
                         </select>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteShortage(item.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                          title="حذف الصنف"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
                       </div>
                     </div>
                   );
@@ -452,7 +474,7 @@ export default function ShortagesPage() {
             </button>
           </form>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <h2 className="text-base font-extrabold text-slate-900">
               متابعة تواريخ الصلاحية
             </h2>
@@ -462,7 +484,7 @@ export default function ShortagesPage() {
                 لا توجد أصناف مسجلة لمتابعة الصلاحية.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                 {expiryItems.map((item) => {
                   const daysLeft = getDaysRemaining(item.expiryDate);
                   const isExpired = daysLeft !== null && daysLeft < 0;
@@ -471,51 +493,67 @@ export default function ShortagesPage() {
                     daysLeft >= 0 &&
                     daysLeft <= (item.alertDaysBefore || 14);
 
+                  const cardTone =
+                    item.status === "resolved"
+                      ? "bg-emerald-50/40 border-emerald-200"
+                      : isExpired
+                        ? "bg-rose-50/50 border-rose-200"
+                        : isNear
+                          ? "bg-amber-50/50 border-amber-200"
+                          : "bg-slate-50/50 border-slate-200";
+
                   return (
                     <div
                       key={item.id}
-                      className="py-3 flex flex-wrap items-center justify-between gap-3"
+                      className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 shadow-xs transition ${cardTone}`}
                     >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-slate-900">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-base font-extrabold text-slate-900">
                             {item.productName}
                           </span>
-                          <span className="text-xs text-slate-500">
-                            ({item.quantity})
-                          </span>
                           {item.status === "resolved" ? (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
                               تمت المعالجة
                             </span>
                           ) : isExpired ? (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">
-                              منتهي الصلاحية!
-                            </span>
-                          ) : isNear ? (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
-                              متبقي {daysLeft} يوم
+                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">
+                              منتهي!
                             </span>
                           ) : (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
-                              متبقي {daysLeft} يوم
+                            <span
+                              className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                                isNear
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-slate-200/70 text-slate-700"
+                              }`}
+                            >
+                              {daysLeft} يوم
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-400">
-                          تاريخ الانتهاء: {item.expiryDate}
+
+                        <p className="text-xs text-slate-600">
+                          الكمية: {item.quantity}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          الانتهاء: {item.expiryDate}
                         </p>
                       </div>
 
                       {item.status !== "resolved" && (
-                        <button
-                          type="button"
-                          onClick={() => handleResolveExpiry(item.id, "resolved")}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          تم التصرف / الإرجاع
-                        </button>
+                        <div className="pt-2 border-t border-slate-200/70">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleResolveExpiry(item.id, "resolved")
+                            }
+                            className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            تم التصرف / الإرجاع
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
@@ -580,7 +618,7 @@ export default function ShortagesPage() {
             </button>
           </form>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <h2 className="text-base font-extrabold text-slate-900">
               فواتير الموردين المستحقة
             </h2>
@@ -590,40 +628,55 @@ export default function ShortagesPage() {
                 لا توجد التزامات مسجلة للموردين حالياً.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
                 {suppliersDebts.map((debt) => {
                   const remaining =
                     Number(debt.totalAmount || 0) - Number(debt.paidAmount || 0);
+                  const isPaid = debt.status === "paid";
+
                   return (
                     <div
                       key={debt.id}
-                      className="py-3 flex flex-wrap items-center justify-between gap-3"
+                      className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 shadow-xs transition ${
+                        isPaid
+                          ? "bg-emerald-50/40 border-emerald-200"
+                          : "bg-white border-slate-200"
+                      }`}
                     >
-                      <div>
-                        <p className="font-bold text-slate-900">
-                          {debt.supplierName}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          المتبقي:{" "}
-                          <span className="font-bold text-rose-600">
-                            {formatNumber(remaining)}{" "}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-base font-extrabold text-slate-900">
+                            {debt.supplierName}
+                          </p>
+                          <span
+                            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                              isPaid
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-rose-100 text-rose-700"
+                            }`}
+                          >
+                            {isPaid ? "مسددة" : "مستحقة"}
+                          </span>
+                        </div>
+
+                        <p className="text-sm font-extrabold text-rose-600">
+                          المتبقي: {formatNumber(remaining)}{" "}
+                          <span className="text-xs">
                             {CURRENCIES[debt.currency]?.short}
                           </span>
                         </p>
                       </div>
 
-                      {debt.status !== "paid" ? (
-                        <button
-                          type="button"
-                          onClick={() => handleMarkSupplierPaid(debt)}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer"
-                        >
-                          تأكيد السداد بالكامل
-                        </button>
-                      ) : (
-                        <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold">
-                          مسددة بالكامل
-                        </span>
+                      {!isPaid && (
+                        <div className="pt-2 border-t border-slate-200/70">
+                          <button
+                            type="button"
+                            onClick={() => handleMarkSupplierPaid(debt)}
+                            className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+                          >
+                            تأكيد السداد بالكامل
+                          </button>
+                        </div>
                       )}
                     </div>
                   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Wallet,
@@ -13,6 +14,8 @@ import {
   Search,
   Store,
   History,
+  PackageCheck,
+  Settings,
   X,
 } from "lucide-react";
 import { db, CURRENCIES, initDefaultSettings } from "@/db/schema";
@@ -22,7 +25,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState("all"); // "all" | "debtors" | "stale"
 
-  // حساب بداية اليوم والوقت الحالي داخل المتصفح لتجنب خطأ prerender في Next.js 16
+  // حساب بداية اليوم والوقت الحالي داخل المتصفح لتجنب خطأ prerender في Next.js
   const [timeBounds, setTimeBounds] = useState({
     todayTimestamp: null,
     nowTimestamp: null,
@@ -271,136 +274,184 @@ export default function HomePage() {
   ).filter(([, val]) => val > 0);
 
   return (
-    <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-      {/* شريط البقالة والأزرار السريعة */}
-      <header className="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+    <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+      {/* شريط البقالة العلوي */}
+      <header className="flex items-center justify-between gap-3 bg-white px-4 py-3.5 rounded-2xl border border-slate-200 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <Store className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold text-slate-900">
+            <h1 className="text-lg sm:text-xl font-extrabold text-slate-900">
               {settings?.storeName || "دفتر البقالة الذكي"}
             </h1>
             <p className="text-xs text-slate-500">
-              لوحة الملخص اليومي • يعمل بدون إنترنت
+              واجهة مربعات سريعة • يعمل بدون إنترنت
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openTransactionModal("credit")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition cursor-pointer"
-          >
-            <PlusCircle className="w-4 h-4" />
-            دين جديد
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openTransactionModal("payment")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition cursor-pointer"
-          >
-            <MinusCircle className="w-4 h-4" />
-            تسجيل دفعة
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowCustomerModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition cursor-pointer"
-          >
-            <UserPlus className="w-4 h-4" />
-            عميل جديد
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShowCustomerModal(true)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+        >
+          <UserPlus className="w-4 h-4" />
+          عميل جديد
+        </button>
       </header>
 
-      {/* بطاقات الملخص المالي حسب العملة */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* إجمالي الديون المستحقة */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-600">
-              إجمالي الديون المستحقة
-            </span>
-            <Wallet className="w-5 h-5 text-rose-600" />
+      {/* شبكة الـ 6 مربعات المنتظمة */}
+      <section
+        aria-label="الاختصارات والملخص الرئيسي"
+        className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4"
+      >
+        {/* 1. مربع تسجيل دين جديد */}
+        <button
+          type="button"
+          onClick={() => openTransactionModal("credit")}
+          className="aspect-square sm:aspect-auto sm:min-h-[165px] bg-rose-50/80 hover:bg-rose-100/80 border-2 border-rose-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 transition cursor-pointer shadow-xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-xs">
+            <PlusCircle className="w-6 h-6" />
           </div>
-          <div className="space-y-1.5">
+          <span className="text-base sm:text-lg font-extrabold text-rose-950">
+            تسجيل دين جديد
+          </span>
+          <span className="text-xs font-medium text-rose-700">
+            إضافة فاتورة آجل لزبون
+          </span>
+        </button>
+
+        {/* 2. مربع تسجيل دفعة / سداد */}
+        <button
+          type="button"
+          onClick={() => openTransactionModal("payment")}
+          className="aspect-square sm:aspect-auto sm:min-h-[165px] bg-emerald-50/80 hover:bg-emerald-100/80 border-2 border-emerald-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 transition cursor-pointer shadow-xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <MinusCircle className="w-6 h-6" />
+          </div>
+          <span className="text-base sm:text-lg font-extrabold text-emerald-950">
+            تسجيل دفعة
+          </span>
+          <span className="text-xs font-medium text-emerald-800">
+            تحصيل اليوم:{" "}
+            {activeTodayCollections.length === 0
+              ? "0"
+              : activeTodayCollections
+                  .map(
+                    ([curr, amt]) =>
+                      `${formatNumber(amt)} ${CURRENCIES[curr]?.short || curr}`
+                  )
+                  .join(" • ")}
+          </span>
+        </button>
+
+        {/* 3. مربع إجمالي الديون والعملاء */}
+        <button
+          type="button"
+          onClick={() =>
+            setFilterMode((prev) => (prev === "debtors" ? "all" : "debtors"))
+          }
+          className="aspect-square sm:aspect-auto sm:min-h-[165px] bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-between text-center gap-2 transition cursor-pointer shadow-xs"
+        >
+          <div className="w-full flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>إجمالي الديون</span>
+            <Wallet className="w-4 h-4 text-rose-600" />
+          </div>
+
+          <div className="w-full space-y-1 my-auto">
             {activeTotalDebts.length === 0 ? (
-              <p className="text-lg font-extrabold text-emerald-700">
+              <p className="text-sm font-extrabold text-emerald-700">
                 لا توجد ديون مستحقة
               </p>
             ) : (
               activeTotalDebts.map(([curr, amount]) => (
-                <div key={curr} className="flex items-baseline justify-between">
-                  <span className="text-xs text-slate-500">
-                    {CURRENCIES[curr]?.label || curr}
+                <div
+                  key={curr}
+                  className="flex items-center justify-between text-xs sm:text-sm font-extrabold text-rose-600"
+                >
+                  <span className="text-[11px] text-slate-500 font-bold">
+                    {CURRENCIES[curr]?.short || curr}
                   </span>
-                  <span className="text-lg font-extrabold text-rose-600">
-                    {formatNumber(amount)}{" "}
-                    <span className="text-xs">{CURRENCIES[curr]?.short}</span>
-                  </span>
+                  <span>{formatNumber(amount)}</span>
                 </div>
               ))
             )}
           </div>
-        </div>
 
-        {/* تحصيلات اليوم */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-600">
-              تحصيلات اليوم (السداد)
-            </span>
-            <TrendingUp className="w-5 h-5 text-emerald-600" />
-          </div>
-          <div className="space-y-1.5">
-            {activeTodayCollections.length === 0 ? (
-              <p className="text-lg font-extrabold text-slate-400">0</p>
-            ) : (
-              activeTodayCollections.map(([curr, amount]) => (
-                <div key={curr} className="flex items-baseline justify-between">
-                  <span className="text-xs text-slate-500">
-                    {CURRENCIES[curr]?.label || curr}
-                  </span>
-                  <span className="text-lg font-extrabold text-emerald-600">
-                    {formatNumber(amount)}{" "}
-                    <span className="text-xs">{CURRENCIES[curr]?.short}</span>
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+          <span className="text-[11px] font-bold text-slate-500">
+            العملاء: {customers.length}
+          </span>
+        </button>
 
-        {/* ديون متأخرة عن السداد */}
-        <div
+        {/* 4. مربع المتأخرون عن السداد */}
+        <button
+          type="button"
           onClick={() =>
             setFilterMode((prev) => (prev === "stale" ? "all" : "stale"))
           }
-          className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3 cursor-pointer hover:border-amber-300 transition"
+          className={`aspect-square sm:aspect-auto sm:min-h-[165px] rounded-2xl p-4 flex flex-col items-center justify-between text-center gap-2 transition cursor-pointer shadow-xs border-2 ${
+            filterMode === "stale"
+              ? "bg-amber-100/80 border-amber-400"
+              : "bg-white hover:bg-amber-50/40 border-slate-200"
+          }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-slate-600">
-              متأخرون عن السداد (+{settings?.staleDaysThreshold || 30} يوم)
-            </span>
-            <AlertTriangle className="w-5 h-5 text-amber-500" />
+          <div className="w-full flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>المتأخرون</span>
+            <AlertTriangle className="w-4 h-4 text-amber-500" />
           </div>
-          <p className="text-2xl font-extrabold text-amber-600">
-            {ledgerStats.staleCustomers.length}{" "}
-            <span className="text-sm font-bold text-slate-500">عميل</span>
-          </p>
-          <p className="text-xs text-slate-500">
-            اضغط لعرض العملاء المتأخرين عن السداد.
-          </p>
-        </div>
+
+          <div className="my-auto">
+            <p className="text-2xl sm:text-3xl font-extrabold text-amber-600">
+              {ledgerStats.staleCustomers.length}
+            </p>
+            <p className="text-[11px] font-bold text-slate-500">
+              +{settings?.staleDaysThreshold || 30} يوم
+            </p>
+          </div>
+
+          <span className="text-[11px] font-bold text-amber-700">
+            {filterMode === "stale" ? "عرض الكل" : "تصفية المتأخرين"}
+          </span>
+        </button>
+
+        {/* 5. مربع النواقص والصلاحية */}
+        <Link
+          href="/shortages"
+          className="aspect-square sm:aspect-auto sm:min-h-[165px] bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 transition shadow-xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
+            <PackageCheck className="w-6 h-6" />
+          </div>
+          <span className="text-base sm:text-lg font-extrabold text-slate-900">
+            النواقص والصلاحية
+          </span>
+          <span className="text-xs text-slate-500">
+            طلبات الموردين والسلع
+          </span>
+        </Link>
+
+        {/* 6. مربع النسخ الاحتياطي والإعدادات */}
+        <Link
+          href="/settings"
+          className="aspect-square sm:aspect-auto sm:min-h-[165px] bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 transition shadow-xs"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+            <Settings className="w-6 h-6" />
+          </div>
+          <span className="text-base sm:text-lg font-extrabold text-slate-900">
+            النسخ والإعدادات
+          </span>
+          <span className="text-xs text-slate-500">
+            حفظ البيانات والعملات
+          </span>
+        </Link>
       </section>
 
       {/* قائمة العملاء والأرصدة */}
-      <section className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+      <section className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base font-extrabold text-slate-900 ml-2">
@@ -458,7 +509,7 @@ export default function HomePage() {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredCustomers.map((customer) => {
               const activeBalances = Object.entries(
                 customer.balances || {}
@@ -467,26 +518,28 @@ export default function HomePage() {
               return (
                 <div
                   key={customer.id}
-                  className="py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/40 flex flex-col justify-between gap-3"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-slate-900">
-                        {customer.name}
-                      </span>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-extrabold text-slate-900">
+                          {customer.name}
+                        </span>
+                        {customer.isStale && (
+                          <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
+                            متأخر
+                          </span>
+                        )}
+                      </div>
                       {customer.phone && (
                         <span className="text-xs text-slate-500" dir="ltr">
                           {customer.phone}
                         </span>
                       )}
-                      {customer.isStale && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
-                          متأخر
-                        </span>
-                      )}
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {activeBalances.length === 0 ? (
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">
                           الحساب مصفّى
@@ -509,27 +562,25 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-200/70">
                     <button
                       type="button"
                       onClick={() => openTransactionModal("credit", customer.id)}
-                      className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer"
+                      className="py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition cursor-pointer"
                     >
                       + دين
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        openTransactionModal("payment", customer.id)
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition cursor-pointer"
+                      onClick={() => openTransactionModal("payment", customer.id)}
+                      className="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition cursor-pointer"
                     >
                       - دفعة
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedCustomerId(customer.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
                     >
                       <History className="w-3.5 h-3.5" />
                       السجل
@@ -537,7 +588,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => handleSendWhatsapp(customer)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-800 text-xs font-bold transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-800 text-xs font-bold transition cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5 text-emerald-600" />
                       واتساب
@@ -799,7 +850,7 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* شريط المجاميع التفصيلية لكل عملة (الديون، السداد، والصافي المتبقي) */}
+            {/* شريط المجاميع التفصيلية لكل عملة */}
             {(() => {
               const summaryByCurr = {};
 
@@ -871,7 +922,7 @@ export default function HomePage() {
               );
             })()}
 
-            {/* قائمة الحركات الزمنية بأريح مساحة */}
+            {/* قائمة الحركات الزمنية */}
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100 pr-1">
               {selectedCustomer.transactions.length === 0 ? (
                 <p className="text-sm text-slate-500 text-center py-8">
